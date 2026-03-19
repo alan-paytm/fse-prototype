@@ -313,6 +313,10 @@ function Screen1({ onProceed, onTrack, taskUnlocked, merchantTrackStatus }) {
             </div>
           )}
 
+          {/* SHARE OFFERS WITH label */}
+          <div style={{ fontSize:11,fontWeight:700,color:C.gray400,letterSpacing:"1px",textTransform:"uppercase",marginBottom:9 }}>Share Offers with</div>
+          <div style={{ height:1,background:C.gray200,marginBottom:12 }}/>
+
           {/* SHOP OWNER */}
           <SectionCard style={{ marginBottom:10 }}>
             <CardHeader title="Shop Owner" right={<div style={{ width:8,height:8,borderRadius:"50%",background:C.green,boxShadow:`0 0 0 3px ${C.greenBg}` }}/>} />
@@ -601,8 +605,8 @@ function TrackDashboard({ onBack }) {
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8l4 4" stroke={C.gray500} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </button>
           <div style={{ flex:1 }}>
-            <div style={{ fontSize:16,fontWeight:800,color:C.gray900 }}>Invite Tracker</div>
-            <div style={{ fontSize:11.5,color:C.gray400,marginTop:1 }}>All shops · This week</div>
+            <div style={{ fontSize:16,fontWeight:800,color:C.gray900 }}>Track Your Invites</div>
+            <div style={{ fontSize:11.5,color:C.gray400,marginTop:1 }}>All Shops</div>
           </div>
         </div>
 
@@ -650,12 +654,11 @@ function TrackDashboard({ onBack }) {
             const [avBg,avColor]=typeColors[inv.type]||[C.blueLight,C.blue];
             const displayName=inv.name||inv.phone;
             const showPhone=inv.name&&inv.name.length>0;
-            /* Sub-text: type is moved here, no pill for it */
+            /* Sub-text: phone (if named) · type · shop — sentAt moves to top-right */
             const subParts=[];
             if(showPhone) subParts.push(inv.phone);
-            subParts.push(inv.type);   // Owner / Staff / Customer as plain sub-text
+            subParts.push(inv.type);
             subParts.push(inv.shop);
-            subParts.push(inv.sentAt);
             return (
               <div key={inv.id} style={{ display:"flex",alignItems:"center",gap:12,padding:"12px 16px",borderBottom:idx<filtered.length-1?`1px solid ${C.gray100}`:"none" }}>
                 {inv.name?(
@@ -666,9 +669,13 @@ function TrackDashboard({ onBack }) {
                   <UserAvatar size={36} color={avColor} bg={avBg} />
                 )}
                 <div style={{ flex:1,minWidth:0 }}>
-                  <div style={{ display:"flex",alignItems:"center",gap:7,marginBottom:3,flexWrap:"wrap" }}>
-                    <span style={{ fontSize:13.5,fontWeight:700,color:C.gray900 }}>{displayName}</span>
-                    <span style={{ background:ts.bg,border:`1px solid ${ts.border}`,color:ts.color,fontSize:11,fontWeight:600,padding:"2px 9px",borderRadius:20 }}>{ts.label}</span>
+                  {/* Top row: name/phone + status pill + timestamp top-right */}
+                  <div style={{ display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:6,marginBottom:3 }}>
+                    <div style={{ display:"flex",alignItems:"center",gap:7,flexWrap:"wrap",flex:1,minWidth:0 }}>
+                      <span style={{ fontSize:13.5,fontWeight:700,color:C.gray900 }}>{displayName}</span>
+                      <span style={{ background:ts.bg,border:`1px solid ${ts.border}`,color:ts.color,fontSize:11,fontWeight:600,padding:"2px 9px",borderRadius:20,whiteSpace:"nowrap" }}>{ts.label}</span>
+                    </div>
+                    <span style={{ fontSize:11,color:C.gray400,whiteSpace:"nowrap",flexShrink:0,marginTop:2 }}>{inv.sentAt}</span>
                   </div>
                   <div style={{ fontSize:11.5,color:C.gray400 }}>{subParts.join(" · ")}</div>
                 </div>
