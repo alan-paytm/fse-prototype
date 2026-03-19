@@ -617,7 +617,6 @@ function TrackDashboard({ onBack }) {
             <div style={{ fontSize:11,fontWeight:600,color:"rgba(255,255,255,0.5)",textTransform:"uppercase",letterSpacing:"1px",marginBottom:5 }}>Links Sent</div>
             <div style={{ display:"flex",alignItems:"baseline",gap:10 }}>
               <span style={{ fontSize:48,fontWeight:900,color:"#fff",lineHeight:1 }}>{total}</span>
-              <span style={{ fontSize:13,color:"rgba(255,255,255,0.45)",fontWeight:500 }}>this week · all merchants</span>
             </div>
           </div>
           <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,position:"relative",zIndex:1 }}>
