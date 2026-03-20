@@ -26,8 +26,8 @@ const TRACK_STATUS = {
   transacted:{ label:"Transacted",     bg:C.purpleBg, border:C.purpleBorder,color:C.purple  },
 };
 const OFFER_MAP = {
-  active:"₹200 exclusive cashback", new:"₹200 exclusive cashback",
-  churned:"₹200 exclusive cashback", inactive:"₹200 exclusive cashback",
+  active:"₹100 assured cashback",  new:"₹200 assured cashback",
+  churned:"₹200 assured cashback", inactive:"₹200 assured cashback",
 };
 const MERCHANT = { name:"Radha Book Store", owner:"Ramesh Gupta", phone:"98765 43210", paytmStatus:"active" };
 
@@ -120,60 +120,209 @@ function TrackInvitesStrip({ onTrack }) {
   );
 }
 
+/* ─── REWARDS MODAL ──────────────────────────────────────── */
+function RewardsModal({ onClose }) {
+  const [tab, setTab] = useState("new"); // "new" | "active"
+
+  const NEW_REWARDS = {
+    signup: [
+      { label:"Sign-up cashback", value:"₹25" },
+      { label:"RU Voucher",       value:"₹50" },
+      { label:"Gold Voucher",     value:"₹125" },
+    ],
+    upi: [
+      { txn:"1st UPI",  reward:"₹5 Cashback + ₹50 RU Voucher + ₹125 Gold Voucher (50% off)" },
+      { txn:"2nd UPI",  reward:"₹5 Cashback" },
+      { txn:"3rd UPI",  reward:"₹5 Cashback" },
+      { txn:"4th UPI",  reward:"₹5 Cashback" },
+      { txn:"5th UPI",  reward:"₹5 Cashback" },
+    ],
+    extra: [
+      { label:"New to Rupay CC",  value:"₹100 on 2 txns (MOV ₹200)" },
+      { label:"Flight Booking",   value:"₹700 (MOV ₹5,000)" },
+    ],
+  };
+
+  const ACTIVE_REWARDS = {
+    low: [
+      { label:"Total cashback pool",  value:"₹100 over 25 txns" },
+      { label:"1st txn",              value:"₹25 Gold" },
+      { label:"5th txn",              value:"₹5" },
+      { label:"10th txn",             value:"₹5" },
+      { label:"15th txn",             value:"₹10" },
+      { label:"20th txn",             value:"₹5" },
+      { label:"25th txn",             value:"₹50 Gold" },
+    ],
+    high: [
+      { label:"New to Gold & RU",           value:"₹50 Gold Voucher + ₹50 RU Voucher" },
+      { label:"Repeat to Gold & RU",        value:"3 RU Txns → ₹100 Cashback" },
+      { label:"Repeat RU + New to Gold",    value:"₹100 Gold Voucher (5% up to ₹100)" },
+      { label:"Repeat Gold + New to RU",    value:"₹50 Gold Voucher + ₹50 RU Voucher" },
+    ],
+    extra: [
+      { label:"New to Rupay CC",  value:"₹100 on 2 txns (MOV ₹200)" },
+      { label:"Flight Booking",   value:"₹700 (MOV ₹5,000)" },
+    ],
+  };
+
+  const Chip = ({ label, value, accent=C.blue, accentBg=C.blueLight }) => (
+    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"9px 12px", background:C.gray50, borderRadius:9, border:`1px solid ${C.gray200}`, marginBottom:6 }}>
+      <span style={{ fontSize:12.5, color:C.gray700, fontWeight:500 }}>{label}</span>
+      <span style={{ fontSize:12.5, fontWeight:800, color:accent }}>{value}</span>
+    </div>
+  );
+
+  const SectionHead = ({ label }) => (
+    <div style={{ fontSize:10.5, fontWeight:700, color:C.gray400, textTransform:"uppercase", letterSpacing:"1px", marginBottom:8, marginTop:14 }}>{label}</div>
+  );
+
+  return (
+    <div onClick={onClose} style={{ position:"fixed",inset:0,background:"rgba(0,0,0,0.55)",zIndex:300,display:"flex",alignItems:"flex-end",justifyContent:"center" }}>
+      <div onClick={e=>e.stopPropagation()} style={{ background:C.white,borderRadius:"22px 22px 0 0",width:"100%",maxWidth:440,maxHeight:"82vh",display:"flex",flexDirection:"column" }}>
+        {/* Handle */}
+        <div style={{ width:36,height:4,background:C.gray200,borderRadius:2,margin:"12px auto 0",flexShrink:0 }}/>
+
+        {/* Header */}
+        <div style={{ padding:"14px 20px 0",flexShrink:0 }}>
+          <div style={{ display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14 }}>
+            <div>
+              <div style={{ fontSize:16,fontWeight:800,color:C.gray900 }}>Offer Details</div>
+              <div style={{ fontSize:12,color:C.gray400,marginTop:2 }}>What your users will earn</div>
+            </div>
+            <button onClick={onClose} style={{ width:30,height:30,borderRadius:"50%",background:C.gray100,border:"none",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center" }}>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke={C.gray500} strokeWidth="1.6" strokeLinecap="round"/></svg>
+            </button>
+          </div>
+
+          {/* Tabs */}
+          <div style={{ display:"flex",background:C.gray100,borderRadius:10,padding:3,marginBottom:2 }}>
+            {[{k:"new",l:"New / Inactive User"},{k:"active",l:"Active User"}].map(t=>(
+              <button key={t.k} onClick={()=>setTab(t.k)} style={{ flex:1,padding:"9px 8px",borderRadius:8,border:"none",background:tab===t.k?C.white:"transparent",fontFamily:F,fontSize:12.5,fontWeight:700,color:tab===t.k?C.navy:C.gray500,cursor:"pointer",boxShadow:tab===t.k?"0 1px 4px rgba(0,0,0,0.1)":"none",transition:"all .15s" }}>{t.l}</button>
+            ))}
+          </div>
+        </div>
+
+        {/* Scrollable content */}
+        <div style={{ overflowY:"auto",padding:"4px 20px 32px",flex:1 }}>
+          {tab==="new" ? (
+            <>
+              {/* Assured total */}
+              <div style={{ background:`linear-gradient(105deg,${C.navy},${C.blue})`,borderRadius:12,padding:"14px 16px",marginTop:14,marginBottom:4,display:"flex",alignItems:"center",justifyContent:"space-between" }}>
+                <div>
+                  <div style={{ fontSize:11,fontWeight:600,color:"rgba(255,255,255,0.55)",textTransform:"uppercase",letterSpacing:"0.8px" }}>Assured Cashback</div>
+                  <div style={{ fontSize:28,fontWeight:900,color:"#F5C842",lineHeight:1.1,marginTop:2 }}>₹200</div>
+                </div>
+                <div style={{ textAlign:"right" }}>
+                  <div style={{ fontSize:11,color:"rgba(255,255,255,0.5)" }}>On signup + UPI</div>
+                  <div style={{ fontSize:11,color:"rgba(255,255,255,0.5)" }}>transactions</div>
+                </div>
+              </div>
+              <SectionHead label="On Sign Up" />
+              {NEW_REWARDS.signup.map(r=><Chip key={r.label} label={r.label} value={r.value} accent={C.green} />)}
+              <SectionHead label="Per UPI Transaction" />
+              {NEW_REWARDS.upi.map(r=>(
+                <div key={r.txn} style={{ display:"flex",justifyContent:"space-between",alignItems:"flex-start",padding:"9px 12px",background:C.gray50,borderRadius:9,border:`1px solid ${C.gray200}`,marginBottom:6 }}>
+                  <span style={{ fontSize:11.5,fontWeight:700,color:C.gray500,flexShrink:0,marginRight:12,minWidth:48 }}>{r.txn}</span>
+                  <span style={{ fontSize:12,color:C.gray700,fontWeight:500,textAlign:"right" }}>{r.reward}</span>
+                </div>
+              ))}
+              <SectionHead label="Additional Offers (upto ₹900)" />
+              {NEW_REWARDS.extra.map(r=><Chip key={r.label} label={r.label} value={r.value} accent={C.purple} />)}
+            </>
+          ) : (
+            <>
+              <div style={{ background:`linear-gradient(105deg,${C.navy},${C.blue})`,borderRadius:12,padding:"14px 16px",marginTop:14,marginBottom:4,display:"flex",alignItems:"center",justifyContent:"space-between" }}>
+                <div>
+                  <div style={{ fontSize:11,fontWeight:600,color:"rgba(255,255,255,0.55)",textTransform:"uppercase",letterSpacing:"0.8px" }}>Assured Cashback</div>
+                  <div style={{ fontSize:28,fontWeight:900,color:"#F5C842",lineHeight:1.1,marginTop:2 }}>₹100</div>
+                </div>
+                <div style={{ textAlign:"right" }}>
+                  <div style={{ fontSize:11,color:"rgba(255,255,255,0.5)" }}>Over 25 UPI</div>
+                  <div style={{ fontSize:11,color:"rgba(255,255,255,0.5)" }}>transactions</div>
+                </div>
+              </div>
+
+              <SectionHead label="Low Engaged (less than 5 txns in 30 days)" />
+              {ACTIVE_REWARDS.low.map(r=><Chip key={r.label} label={r.label} value={r.value} accent={C.blue} />)}
+
+              <SectionHead label="High Engaged — Voucher Rewards" />
+              {ACTIVE_REWARDS.high.map(r=>(
+                <div key={r.label} style={{ padding:"9px 12px",background:C.gray50,borderRadius:9,border:`1px solid ${C.gray200}`,marginBottom:6 }}>
+                  <div style={{ fontSize:11.5,fontWeight:700,color:C.gray700,marginBottom:2 }}>{r.label}</div>
+                  <div style={{ fontSize:12,color:C.green,fontWeight:600 }}>{r.value}</div>
+                </div>
+              ))}
+
+              <SectionHead label="Additional Offers (upto ₹900)" />
+              {ACTIVE_REWARDS.extra.map(r=><Chip key={r.label} label={r.label} value={r.value} accent={C.purple} />)}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ─── PAYTM OFFER BANNER ─────────────────────────────────── */
-function PaytmOfferBanner() {
+function PaytmOfferBanner({ onViewDetails }) {
   const [secs,setSecs] = useState(59*60+11);
   useEffect(()=>{ const t=setInterval(()=>setSecs(s=>s>0?s-1:0),1000); return()=>clearInterval(t); },[]);
   const mm=String(Math.floor(secs/60)).padStart(2,"0"), ss=String(secs%60).padStart(2,"0");
   return (
     <div style={{ borderRadius:16,overflow:"hidden",marginBottom:12 }}>
-      <div style={{ background:"linear-gradient(135deg,#0D2655 0%,#0F3272 45%,#1A4A9A 100%)",padding:"18px 18px 16px",display:"flex",alignItems:"flex-start",gap:14,position:"relative",overflow:"hidden" }}>
+      {/* ── MAIN AREA ── */}
+      <div style={{ background:"linear-gradient(135deg,#0D2655 0%,#0F3272 45%,#1A4A9A 100%)",padding:"16px 18px 14px",position:"relative",overflow:"hidden" }}>
         <svg style={{ position:"absolute",top:0,right:0,pointerEvents:"none" }} width="200" height="160" viewBox="0 0 200 160"><circle cx="180" cy="-10" r="100" fill="rgba(255,255,255,0.03)"/><circle cx="160" cy="140" r="70" fill="rgba(0,185,241,0.04)"/></svg>
-        <div style={{ flex:1,minWidth:0,position:"relative",zIndex:1 }}>
-          <div style={{ display:"inline-flex",alignItems:"center",gap:6,border:`1.5px solid ${C.gold}`,borderRadius:6,padding:"5px 12px",marginBottom:12 }}>
-            <span style={{ color:C.gold,fontSize:11 }}>✦</span>
-            <span style={{ fontFamily:F,fontSize:11,fontWeight:800,color:C.gold,letterSpacing:"1px",textTransform:"uppercase" }}>Special Offer</span>
-          </div>
-          <div style={{ fontFamily:F,fontSize:17,fontWeight:800,color:"#FFF",lineHeight:1.25,marginBottom:8 }}>Only for {MERCHANT.name}</div>
-          <div style={{ fontSize:12.5,color:"rgba(255,255,255,0.55)",lineHeight:1.6 }}>On UPI, Recharge, Bill Payment<br/>& Gold Purchase</div>
-        </div>
-        <div style={{ flexShrink:0,position:"relative",zIndex:1 }}>
-          <div style={{ background:"linear-gradient(160deg,#0A1E40 0%,#0D2455 100%)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:16,padding:"12px 16px 14px",width:118,textAlign:"center",boxShadow:"0 8px 24px rgba(0,0,0,0.4)" }}>
-            <div style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:5,marginBottom:10 }}>
-              <div style={{ width:18,height:18,background:C.sky,borderRadius:4,display:"flex",alignItems:"center",justifyContent:"center" }}><span style={{ fontFamily:"'Arial Black',sans-serif",fontSize:10,fontWeight:900,color:"#fff" }}>P</span></div>
-              <span style={{ fontFamily:"'Arial Black',sans-serif",fontSize:12,fontWeight:900,color:"#fff",letterSpacing:"1px" }}>PAYTM</span>
+
+        {/* Top row: Special Offer tag + Paytm card */}
+        <div style={{ display:"flex",alignItems:"flex-start",gap:14 }}>
+          <div style={{ flex:1,minWidth:0,position:"relative",zIndex:1 }}>
+            <div style={{ display:"inline-flex",alignItems:"center",gap:6,border:`1.5px solid ${C.gold}`,borderRadius:6,padding:"4px 10px",marginBottom:10 }}>
+              <span style={{ color:C.gold,fontSize:10 }}>✦</span>
+              <span style={{ fontFamily:F,fontSize:10,fontWeight:800,color:C.gold,letterSpacing:"0.8px",textTransform:"uppercase" }}>Special Offer</span>
             </div>
-            <div style={{ background:"rgba(255,255,255,0.08)",border:"1px solid rgba(255,255,255,0.12)",borderRadius:6,padding:"3px 0",marginBottom:6 }}><span style={{ fontSize:9,fontWeight:700,color:"rgba(255,255,255,0.6)",letterSpacing:"2px",textTransform:"uppercase" }}>ASSURED</span></div>
-            <div style={{ fontFamily:"'Arial Black',sans-serif",fontSize:36,fontWeight:900,color:"#F5C842",lineHeight:1,marginBottom:6,letterSpacing:"-1px" }}>₹200</div>
-            <div style={{ fontSize:9,fontWeight:700,color:"rgba(255,255,255,0.8)",letterSpacing:"3px",textTransform:"uppercase" }}>CASHBACK</div>
+            <div style={{ fontFamily:F,fontSize:16,fontWeight:800,color:"#FFF",lineHeight:1.25,marginBottom:6 }}>Only for {MERCHANT.name}</div>
+            <div style={{ fontSize:12,color:"rgba(255,255,255,0.5)",lineHeight:1.55 }}>On UPI, Recharge, Bill Payment &amp; Gold Purchase</div>
+          </div>
+          <div style={{ flexShrink:0,position:"relative",zIndex:1 }}>
+            <div style={{ background:"linear-gradient(160deg,#0A1E40 0%,#0D2455 100%)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:14,padding:"10px 14px 12px",width:110,textAlign:"center",boxShadow:"0 8px 24px rgba(0,0,0,0.4)" }}>
+              <div style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:4,marginBottom:8 }}>
+                <div style={{ width:16,height:16,background:C.sky,borderRadius:3,display:"flex",alignItems:"center",justifyContent:"center" }}><span style={{ fontFamily:"'Arial Black',sans-serif",fontSize:9,fontWeight:900,color:"#fff" }}>P</span></div>
+                <span style={{ fontFamily:"'Arial Black',sans-serif",fontSize:11,fontWeight:900,color:"#fff",letterSpacing:"1px" }}>PAYTM</span>
+              </div>
+              <div style={{ background:"rgba(255,255,255,0.08)",border:"1px solid rgba(255,255,255,0.12)",borderRadius:5,padding:"2px 0",marginBottom:5 }}><span style={{ fontSize:8,fontWeight:700,color:"rgba(255,255,255,0.6)",letterSpacing:"2px",textTransform:"uppercase" }}>ASSURED</span></div>
+              <div style={{ fontFamily:"'Arial Black',sans-serif",fontSize:26,fontWeight:900,color:"#F5C842",lineHeight:1,marginBottom:2,letterSpacing:"-1px" }}>₹100+</div>
+              <div style={{ fontSize:8,fontWeight:700,color:"rgba(255,255,255,0.75)",letterSpacing:"2.5px",textTransform:"uppercase" }}>CASHBACK</div>
+            </div>
           </div>
         </div>
-      </div>
-      <div style={{ background:"linear-gradient(135deg,#0F3070 0%,#143580 100%)",padding:"11px 18px",display:"flex",alignItems:"center",gap:12 }}>
-        <div style={{ width:36,height:36,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center" }}>
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-            <ellipse cx="16" cy="24" rx="11" ry="4" fill="#B86E00" opacity="0.9"/>
-            <rect x="5" y="20" width="22" height="4" fill="#C97D00"/>
-            <ellipse cx="16" cy="20" rx="11" ry="4" fill="#E8A010"/>
-            <ellipse cx="16" cy="19" rx="11" ry="4" fill="#B86E00" opacity="0.9"/>
-            <rect x="5" y="15" width="22" height="4" fill="#D48C00"/>
-            <ellipse cx="16" cy="15" rx="11" ry="4" fill="#F5B820"/>
-            <ellipse cx="16" cy="14" rx="11" ry="4" fill="#B86E00" opacity="0.9"/>
-            <rect x="5" y="10" width="22" height="4" fill="#E09000"/>
-            <ellipse cx="16" cy="10" rx="11" ry="4.2" fill="#F7C935"/>
-            <ellipse cx="13" cy="8.5" rx="3" ry="1.2" fill="rgba(255,255,220,0.35)" transform="rotate(-15 13 8.5)"/>
-            <text x="16" y="12.5" textAnchor="middle" fontSize="5.5" fontWeight="800" fill="#8B5800" fontFamily="sans-serif">₹</text>
-          </svg>
+
+        {/* Bottom row inside main section: compact pills + view details link */}
+        <div style={{ display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:14,position:"relative",zIndex:1 }}>
+          <div style={{ display:"flex",alignItems:"center",gap:6,flex:1,minWidth:0 }}>
+            {[
+              { label:"Recharge",   icon:<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1L1 6h3.5L3 9l6-5.5H5.5L7.5 1z" stroke="#7DD3FC" strokeWidth="1.1" strokeLinejoin="round" fill="rgba(125,211,252,0.25)"/></svg>, color:"#7DD3FC", bg:"rgba(125,211,252,0.1)", border:"rgba(125,211,252,0.22)" },
+              { label:"Gold",       icon:<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4" stroke="#F5C842" strokeWidth="1.1" fill="rgba(245,200,66,0.18)"/><text x="5" y="7.8" textAnchor="middle" fontSize="6" fontWeight="900" fill="#F5C842" fontFamily="sans-serif">₹</text></svg>, color:"#F5C842", bg:"rgba(245,200,66,0.1)", border:"rgba(245,200,66,0.22)" },
+              { label:"Cashback",   icon:<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5a3.5 3.5 0 107 0" stroke="#86EFAC" strokeWidth="1.1" strokeLinecap="round"/><path d="M3 3.5h4M3 5h2" stroke="#86EFAC" strokeWidth="1" strokeLinecap="round"/></svg>, color:"#86EFAC", bg:"rgba(134,239,172,0.1)", border:"rgba(134,239,172,0.22)" },
+            ].map(p=>(
+              <span key={p.label} style={{ display:"inline-flex",alignItems:"center",gap:4,background:p.bg,border:`1px solid ${p.border}`,borderRadius:20,padding:"4px 9px",fontSize:10.5,fontWeight:700,color:p.color,whiteSpace:"nowrap",flexShrink:0 }}>
+                {p.icon}{p.label}
+              </span>
+            ))}
+          </div>
+          {/* View details — right-aligned inside same row */}
+          <button onClick={onViewDetails} style={{ display:"flex",alignItems:"center",gap:4,background:"none",border:"none",cursor:"pointer",padding:0,flexShrink:0,marginLeft:8 }}>
+            <span style={{ fontSize:10.5,fontWeight:700,color:"rgba(255,255,255,0.45)",textDecoration:"underline",textDecorationColor:"rgba(255,255,255,0.2)",textUnderlineOffset:"2px" }}>View details</span>
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M3 2.5l2.5 2.5L3 7.5" stroke="rgba(255,255,255,0.35)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </button>
         </div>
-        <div>
-          <div style={{ fontFamily:F,fontSize:12.5,fontWeight:800,color:"#F5C842",lineHeight:1.3 }}>Earn Assured Gold Coins on Every Payment</div>
-          <div style={{ fontSize:11,color:"rgba(255,255,255,0.45)",marginTop:2 }}>UPI · Recharge · Bills · Shopping & more</div>
-        </div>
       </div>
-      <div style={{ background:"#0B2050",padding:"9px 18px",display:"flex",alignItems:"center",gap:8 }}>
-        <span style={{ width:8,height:8,borderRadius:"50%",background:"#F5C842",display:"inline-block",flexShrink:0,boxShadow:"0 0 6px #F5C84288" }}/>
-        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" style={{ flexShrink:0 }}><circle cx="6.5" cy="6.5" r="5.5" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2"/><path d="M6.5 3.5v3l2 1.5" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2" strokeLinecap="round"/></svg>
-        <span style={{ fontFamily:F,fontSize:12,fontWeight:700,color:"rgba(255,255,255,0.85)" }}>Hurry! Special Offer expires in{" "}<span style={{ color:"#F5C842",fontWeight:900,fontVariantNumeric:"tabular-nums" }}>{mm}:{ss}</span></span>
+
+      {/* ── COUNTDOWN STRIP ── */}
+      <div style={{ background:"#0B2050",padding:"8px 18px",display:"flex",alignItems:"center",gap:8 }}>
+        <span style={{ width:7,height:7,borderRadius:"50%",background:"#F5C842",display:"inline-block",flexShrink:0,boxShadow:"0 0 5px #F5C84288" }}/>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ flexShrink:0 }}><circle cx="6" cy="6" r="5" stroke="rgba(255,255,255,0.4)" strokeWidth="1.1"/><path d="M6 3.2v2.8l1.8 1.4" stroke="rgba(255,255,255,0.4)" strokeWidth="1.1" strokeLinecap="round"/></svg>
+        <span style={{ fontFamily:F,fontSize:11.5,fontWeight:700,color:"rgba(255,255,255,0.8)" }}>Offer expires in{" "}<span style={{ color:"#F5C842",fontWeight:900,fontVariantNumeric:"tabular-nums" }}>{mm}:{ss}</span></span>
       </div>
     </div>
   );
@@ -252,6 +401,7 @@ function Screen1({ onProceed, onTrack, taskUnlocked, merchantTrackStatus }) {
   const [numbers,setNumbers] = useState([]);
   const [inputVal,setInputVal] = useState("");
   const [inputErr,setInputErr] = useState("");
+  const [showRewards,setShowRewards] = useState(false);
   const inputRef = useRef(null);
   const clean = inputVal.replace(/\D/g,"");
   const isReady = clean.length===10;
@@ -294,7 +444,7 @@ function Screen1({ onProceed, onTrack, taskUnlocked, merchantTrackStatus }) {
             </div>
           </div>
 
-          <PaytmOfferBanner />
+          <PaytmOfferBanner onViewDetails={()=>setShowRewards(true)} />
 
           {/* COMPULSION / TRACK STRIP */}
           {taskUnlocked ? (
@@ -317,30 +467,37 @@ function Screen1({ onProceed, onTrack, taskUnlocked, merchantTrackStatus }) {
           <div style={{ fontSize:11,fontWeight:700,color:C.gray400,letterSpacing:"1px",textTransform:"uppercase",marginBottom:9 }}>Share Offers with</div>
           <div style={{ height:1,background:C.gray200,marginBottom:12 }}/>
 
-          {/* SHOP OWNER */}
-          <SectionCard style={{ marginBottom:10 }}>
-            <CardHeader title="Shop Owner" right={<div style={{ width:8,height:8,borderRadius:"50%",background:C.green,boxShadow:`0 0 0 3px ${C.greenBg}` }}/>} />
-            <div style={{ padding:"13px 16px 14px" }}>
+          {/* COMBINED CARD — Shop Owner + Staff & Customers */}
+          <SectionCard style={{ marginBottom:22 }}>
+
+            {/* ── Shop Owner sub-section ── */}
+            <div style={{ padding:"12px 16px 11px",borderBottom:`1px solid ${C.gray100}`,display:"flex",alignItems:"center",justifyContent:"space-between" }}>
+              <div style={{ fontSize:12,fontWeight:700,color:C.gray500,textTransform:"uppercase",letterSpacing:"0.8px" }}>Shop Owner</div>
+              <div style={{ width:8,height:8,borderRadius:"50%",background:C.green,boxShadow:`0 0 0 3px ${C.greenBg}` }}/>
+            </div>
+            <div style={{ padding:"13px 16px 14px",borderBottom:`1px solid ${C.gray200}` }}>
               <div style={{ display:"flex",alignItems:"center",gap:12 }}>
-                <InitialsAvatar name={MERCHANT.owner} size={40} />
+                {/* Checkbox */}
+                <input type="checkbox" defaultChecked disabled
+                  style={{ width:17,height:17,accentColor:C.blue,flexShrink:0,cursor:"not-allowed" }}
+                />
+                <InitialsAvatar name={MERCHANT.owner} size={38} />
                 <div style={{ flex:1,minWidth:0 }}>
                   <div style={{ display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:2 }}>
                     <span style={{ fontSize:14,fontWeight:700,color:C.gray900 }}>{MERCHANT.owner}</span>
-                    {/* Show Paytm status if no link sent yet, track status if link was sent */}
                     {!showMerchantStatus && <PaytmPill statusKey={MERCHANT.paytmStatus} />}
                     {showMerchantStatus && <TrackPill status={merchantTrackStatus} />}
                   </div>
                   <div style={{ fontSize:12,color:C.gray400 }}>{MERCHANT.phone}</div>
                 </div>
               </div>
-              {/* Offer row only if link not sent yet */}
-              {!showMerchantStatus && <OfferRowFull offer="₹200 exclusive cashback offer" />}
-            </div>
-          </SectionCard>
+              {!showMerchantStatus && <div style={{ paddingLeft:29 }}><OfferRowFull offer={OFFER_MAP[MERCHANT.paytmStatus]} /></div>}            </div>
 
-          {/* STAFF & CUSTOMERS */}
-          <SectionCard style={{ marginBottom:22 }}>
-            <CardHeader title="Staff & Customers" sub="Add anyone at the shop to send them the offer" right={numbers.length>0&&<span style={{ background:C.blueLight,color:C.blue,fontSize:11,fontWeight:700,padding:"3px 9px",borderRadius:20 }}>{numbers.length}</span>} />
+            {/* ── Staff & Customers sub-section ── */}
+            <div style={{ padding:"12px 16px 11px",borderBottom:`1px solid ${C.gray100}`,display:"flex",alignItems:"center",justifyContent:"space-between" }}>
+              <div style={{ fontSize:12,fontWeight:700,color:C.gray500,textTransform:"uppercase",letterSpacing:"0.8px" }}>Staff & Customers</div>
+              {numbers.length>0&&<span style={{ background:C.blueLight,color:C.blue,fontSize:11,fontWeight:700,padding:"3px 9px",borderRadius:20 }}>{numbers.length}</span>}
+            </div>
             <div style={{ padding:"13px 16px",borderBottom:numbers.length>0?`1px solid ${C.gray100}`:"none" }}>
               <div style={{ display:"flex",gap:8 }}>
                 <input ref={inputRef} type="tel" maxLength={10} value={inputVal}
@@ -355,7 +512,11 @@ function Screen1({ onProceed, onTrack, taskUnlocked, merchantTrackStatus }) {
             </div>
             {numbers.map((n,idx)=>(
               <div key={n.id} className="row-new" style={{ padding:"12px 16px",borderBottom:idx<numbers.length-1?`1px solid ${C.gray100}`:"none" }}>
-                <div style={{ display:"flex",alignItems:"center",gap:11 }}>
+                <div style={{ display:"flex",alignItems:"center",gap:10 }}>
+                  {/* Checkbox */}
+                  <input type="checkbox" defaultChecked
+                    style={{ width:17,height:17,accentColor:C.blue,flexShrink:0,cursor:"pointer" }}
+                  />
                   <UserAvatar size={36} />
                   <div style={{ flex:1,minWidth:0 }}>
                     <div style={{ display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:1 }}>
@@ -367,12 +528,12 @@ function Screen1({ onProceed, onTrack, taskUnlocked, merchantTrackStatus }) {
                     <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2.5 2.5l8 8M10.5 2.5l-8 8" stroke={C.gray500} strokeWidth="1.5" strokeLinecap="round"/></svg>
                   </button>
                 </div>
-                <div style={{ paddingLeft:47 }}><OfferRowFull offer={n.offer} /></div>
+                <div style={{ paddingLeft:44 }}><OfferRowFull offer={n.offer} /></div>
               </div>
             ))}
             {numbers.length===0&&(
-              <div style={{ padding:"18px 16px",display:"flex",flexDirection:"column",alignItems:"center",gap:6 }}>
-                <UserAvatar size={32} color={C.gray300} bg={C.gray50} />
+              <div style={{ padding:"16px 16px",display:"flex",flexDirection:"column",alignItems:"center",gap:6 }}>
+                <UserAvatar size={30} color={C.gray300} bg={C.gray50} />
                 <div style={{ fontSize:12,color:C.gray300,textAlign:"center" }}>No one added yet — enter a mobile number above</div>
               </div>
             )}
@@ -389,6 +550,7 @@ function Screen1({ onProceed, onTrack, taskUnlocked, merchantTrackStatus }) {
           </div>
         </div>
       </div>
+      {showRewards && <RewardsModal onClose={()=>setShowRewards(false)} />}
     </>
   );
 }
